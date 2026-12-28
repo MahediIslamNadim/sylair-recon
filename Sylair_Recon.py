@@ -8,9 +8,16 @@ import json
 import os
 from datetime import datetime
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # ==== CONFIG SECTION ====
-GEMINI_API_KEY = "AIzaSyB_XHvxuU7rOJsNSCjasSy5jR-ZmvuXwew"  # <-- Gemini API key here
-NVD_API_KEY = "6c27aad2-e7e9-4878-89c8-8b3c5260ed59"  # <-- Your NVD API key here
+# Load API keys from environment variables or a local .env file (never hardcode secrets).
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+NVD_API_KEY = os.getenv("NVD_API_KEY", "").strip()
 
 # ==== PRO OUTPUT COLOR ====
 class bcolors:
@@ -93,6 +100,8 @@ def medium_blog_search(product, version):
     return [{"title": f"Medium blog search: {query}", "url": url}]
 
 def query_gemini_for_poc(product, version):
+    if not GEMINI_API_KEY:
+        return "[Gemini Skipped] Set GEMINI_API_KEY in your environment or .env file to enable AI summaries."
     url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent"
     prompt = (
         f"""
